@@ -6,7 +6,7 @@ import os
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from ..config import ProviderConfig
+from ..configuracion import ProviderConfig
 
 # HTTP statuses worth retrying: rate limits, timeouts, server errors.
 RETRYABLE_STATUS = {408, 429, 500, 502, 503, 504}

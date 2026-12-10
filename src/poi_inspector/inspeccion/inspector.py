@@ -25,9 +25,9 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from .config import Config, Poi, Profile
-from .prompt import build_question, fingerprint
-from .providers import Provider, ProviderError
+from ..configuracion import Config, Poi, Profile
+from ..pregunta import build_question, fingerprint
+from ..proveedores import Provider, ProviderError
 
 log = logging.getLogger(__name__)
 

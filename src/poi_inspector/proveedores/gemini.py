@@ -6,8 +6,8 @@ import json
 import time
 from typing import Any
 
-from ..config import ProviderConfig
-from ..prompt import BOX_ORDER
+from ..configuracion import ProviderConfig
+from ..pregunta import BOX_ORDER
 from .base import RETRYABLE_STATUS, Answer, ProviderError, api_key
 
 # Gemini is trained to give boxes as box_2d [ymin, xmin, ymax, xmax]. Asked for another

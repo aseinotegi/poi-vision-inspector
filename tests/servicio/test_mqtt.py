@@ -4,9 +4,9 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 
-from poi_inspector.inspector import Inspector
-from poi_inspector.providers import ProviderError
-from poi_inspector.service import InspectionService, describe
+from poi_inspector.inspeccion import Inspector
+from poi_inspector.proveedores import ProviderError
+from poi_inspector.servicio import InspectionService, describe
 
 IMG = b"\xff\xd8 photo"
 NOW = datetime(2026, 1, 2, 12, tzinfo=timezone.utc)
@@ -181,7 +181,7 @@ def test_photos_of_other_points_are_ignored(config, scripted):
 def test_demo_robot_alternates_both_pois_with_inline_photos():
     import random
 
-    from poi_inspector.demo_robot import next_photo
+    from poi_inspector.simulacion.robot_demo import next_photo
 
     rng = random.Random(1)
     first, truth = next_photo(rng, 0)

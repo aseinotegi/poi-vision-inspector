@@ -19,8 +19,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .inspector import GOOD, InspectionFailed, Inspector
-from .synth import EXTINGUISHER_STATES, Trouble, extinguisher_photo, gauge_photo
+from ..inspeccion import GOOD, InspectionFailed, Inspector
+from ..simulacion import EXTINGUISHER_STATES, Trouble, extinguisher_photo, gauge_photo
 
 TOLERANCE = 0.02  # a reading within 2 % of full scale counts as right
 

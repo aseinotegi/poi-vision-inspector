@@ -12,7 +12,7 @@ import random
 import threading
 import time
 
-from .synth import EXTINGUISHER_STATES, Trouble, extinguisher_photo, gauge_photo
+from .pillow import EXTINGUISHER_STATES, Trouble, extinguisher_photo, gauge_photo
 
 
 def next_photo(rng: random.Random, count: int) -> tuple[dict, str]:

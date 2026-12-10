@@ -29,10 +29,10 @@ from typing import Any
 
 import httpx
 
-from .config import Poi, load_config
-from .inspector import REJECTED, Inspection, InspectionFailed, Inspector
-from .prompt import build_question
-from .providers import make_provider
+from ..configuracion import Poi, load_config
+from ..inspeccion import REJECTED, Inspection, InspectionFailed, Inspector
+from ..pregunta import build_question
+from ..proveedores import make_provider
 
 log = logging.getLogger("inspector")
 

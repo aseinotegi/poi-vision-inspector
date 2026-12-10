@@ -6,12 +6,12 @@ import json
 import httpx
 import pytest
 
-from poi_inspector.config import ProviderConfig
-from poi_inspector.providers import ProviderError, make_provider
-from poi_inspector.providers.gemini import _gemini_schema
-from poi_inspector.providers.ollama import OllamaProvider
-from poi_inspector.providers.openai_compat import OpenAICompatibleProvider
-from poi_inspector.providers.replay import ReplayProvider
+from poi_inspector.configuracion import ProviderConfig
+from poi_inspector.proveedores import ProviderError, make_provider
+from poi_inspector.proveedores.gemini import _gemini_schema
+from poi_inspector.proveedores.ollama import OllamaProvider
+from poi_inspector.proveedores.openai import OpenAICompatibleProvider
+from poi_inspector.proveedores.replay import ReplayProvider
 
 IMG = b"\x89PNG fake"
 SCHEMA = {
@@ -99,8 +99,8 @@ def test_gemini_schema_has_no_null_type_for_the_real_questions():
     box = {"anyOf": [{"type": "null"}, {"type": "array", "items": {"type": "number"}, "minItems": 4}]}
     assert _gemini_schema(box) == {"type": "array", "items": {"type": "number"}, "minItems": 4, "nullable": True}
     # Nothing in the converted question schemas still says "null".
-    from poi_inspector.config import Expect, Poi, Profile
-    from poi_inspector.prompt import build_question
+    from poi_inspector.configuracion import Expect, Poi, Profile
+    from poi_inspector.pregunta import build_question
 
     numeric = Profile(kind="numeric", description="d", instruction="i", reasons=["lectura_valida"])
     poi = Poi(tag="PI-1", profile="m", uns_topic="a/b", expect=Expect(unit="bar", min=0, max=10))
@@ -137,9 +137,9 @@ class FakeGemini:
 
 
 def test_gemini_is_asked_for_its_own_box_order_and_answers_in_ours():
-    from poi_inspector.config import Expect, Poi, Profile
-    from poi_inspector.prompt import build_question
-    from poi_inspector.providers.gemini import GeminiProvider
+    from poi_inspector.configuracion import Expect, Poi, Profile
+    from poi_inspector.pregunta import build_question
+    from poi_inspector.proveedores.gemini import GeminiProvider
 
     profile = Profile(kind="numeric", description="a gauge", instruction="Read it.", reasons=["lectura_valida"])
     poi = Poi(profile="m", tag="PI-1", uns_topic="a/b", expect=Expect(unit="bar", min=0, max=10))
@@ -156,7 +156,7 @@ def test_gemini_is_asked_for_its_own_box_order_and_answers_in_ours():
 
 
 def test_gemini_answer_without_a_box_is_left_alone():
-    from poi_inspector.providers.gemini import _box_back
+    from poi_inspector.proveedores.gemini import _box_back
 
     assert json.loads(_box_back('{"value": null, "box_2d": null}')) == {"value": None, "bbox_2d": None}
     assert _box_back("not json") == "not json"
