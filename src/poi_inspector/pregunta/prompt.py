@@ -12,7 +12,7 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
-from .config import Config, Poi, Profile
+from ..configuracion import Config, Poi, Profile
 
 NUMERIC_TEMPLATE = """{instruction}
 

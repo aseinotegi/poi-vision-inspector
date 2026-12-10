@@ -1,6 +1,6 @@
 import copy
 
-from poi_inspector.prompt import build_question, fingerprint
+from poi_inspector.pregunta import build_question, fingerprint
 
 
 def test_numeric_question_carries_the_poi_context(config):
@@ -71,5 +71,5 @@ def test_the_language_changes_the_prompt_fingerprint(config):
 
 def test_changing_the_language_sentence_changes_the_fingerprint(config, monkeypatch):
     before = fingerprint(config)
-    monkeypatch.setattr("poi_inspector.prompt.language_rule", lambda language: "\nAnswer in " + language)
+    monkeypatch.setattr("poi_inspector.pregunta.prompt.language_rule", lambda language: "\nAnswer in " + language)
     assert fingerprint(config) != before

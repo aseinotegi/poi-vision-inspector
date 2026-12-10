@@ -5,9 +5,9 @@ import json
 import pytest
 from PIL import Image
 
-from poi_inspector.evaluate import evaluate, make_synthetic_dataset
-from poi_inspector.inspector import Inspector
-from poi_inspector.synth import Trouble, extinguisher_photo, gauge_photo
+from poi_inspector.evaluacion import evaluate, make_synthetic_dataset
+from poi_inspector.inspeccion import Inspector
+from poi_inspector.simulacion import Trouble, extinguisher_photo, gauge_photo
 
 
 def test_synthetic_photos_are_valid_jpegs_and_reproducible():
@@ -43,7 +43,7 @@ class Oracle:
     def ask(self, image, mime, instruction, schema):
         import hashlib
 
-        from poi_inspector.providers import Answer
+        from poi_inspector.proveedores import Answer
 
         file, expected = self.by_hash[hashlib.sha256(image).hexdigest()]
         if expected.replace(".", "").isdigit():

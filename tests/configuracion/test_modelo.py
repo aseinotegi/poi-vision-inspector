@@ -3,9 +3,8 @@ import copy
 import pytest
 import yaml
 
-from poi_inspector.config import ConfigError, parse_config
-
-from .conftest import CONFIG
+from poi_inspector.configuracion import ConfigError, parse_config
+from tests.conftest import CONFIG
 
 RAW = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
 
@@ -56,14 +55,14 @@ def test_replay_needs_its_answers_file():
 
 
 def test_where_the_model_runs_can_come_from_the_environment():
-    from poi_inspector.config import load_config
+    from poi_inspector.configuracion import load_config
 
     config = load_config(CONFIG, environ={"POI_PROVIDER_URL": "http://ollama:11434", "POI_PROVIDER_MODEL": "gemma3"})
     assert (config.provider.url, config.provider.model) == ("http://ollama:11434", "gemma3")
 
 
 def test_a_trial_provider_from_the_environment():
-    from poi_inspector.config import load_config
+    from poi_inspector.configuracion import load_config
 
     config = load_config(CONFIG, environ={"POI_TRIAL_PROVIDER": "gemini", "POI_TRIAL_MODEL": "gemini-x"})
     assert config.trial_provider.kind == "gemini" and config.trial_provider.model == "gemini-x"

@@ -1,7 +1,7 @@
 import pytest
 
-from poi_inspector.inspector import GOOD, REJECTED, UNCERTAIN, InspectionFailed, Inspector
-from poi_inspector.providers import ProviderError
+from poi_inspector.inspeccion import GOOD, REJECTED, UNCERTAIN, InspectionFailed, Inspector
+from poi_inspector.proveedores import ProviderError
 
 IMG = b"\xff\xd8 fake jpeg"
 

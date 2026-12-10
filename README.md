@@ -167,14 +167,13 @@ Synthetic photos are a reproducible baseline, not a substitute for real ones: th
 
 ```text
 src/poi_inspector/
-  config.py       provider, profiles and POIs, validated (pydantic)
-  prompt.py       POI + profile → instruction and JSON schema; prompt fingerprint
-  inspector.py    ask, retry, judge: quality and the reasons behind it
-  providers/      ollama · openai-compatible · gemini · replay
-  service.py      MQTT: photo in, value and inspection detail out
-  evaluate.py     metrics on a labelled set
-  synth.py        synthetic gauges and extinguishers with known answers
-  demo_robot.py   publishes synthetic photos for the compose demo
+  configuracion/  provider, profiles and POIs, validated (pydantic); YAML loader
+  pregunta/       POI + profile → instruction and JSON schema; prompt fingerprint
+  inspeccion/     ask, retry, judge: quality and the reasons behind it
+  proveedores/    ollama · openai · gemini · replay (one adapter file each)
+  servicio/       mqtt.py: photo in, value and inspection detail out
+  evaluacion/     metrics on a labelled set
+  simulacion/     pillow.py: synthetic gauges and extinguishers · mqtt.py: demo robot
   cli.py          check · read · synth · evaluate · serve · demo-robot
 ```
 

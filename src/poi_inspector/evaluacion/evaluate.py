@@ -10,7 +10,6 @@ a robot. An honest ``uncertain`` costs a second photo; a confident mistake costs
 
 from __future__ import annotations
 
-import csv
 import hashlib
 import random
 import statistics
@@ -19,8 +18,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .inspector import GOOD, InspectionFailed, Inspector
-from .synth import EXTINGUISHER_STATES, Trouble, extinguisher_photo, gauge_photo
+from ..inspeccion import GOOD, InspectionFailed, Inspector
+from ..simulacion import EXTINGUISHER_STATES, Trouble, extinguisher_photo, gauge_photo
+from .ficheros import labels_sha256, read_labels, read_photo, write_labels, write_photo, write_results
 
 TOLERANCE = 0.02  # a reading within 2 % of full scale counts as right
 
@@ -89,7 +89,7 @@ class Report:
             "prompt_fingerprint": inspector.prompt_fingerprint,
             "dataset": {
                 "path": str(dataset),
-                "labels_sha256": hashlib.sha256((dataset / "labels.csv").read_bytes()).hexdigest(),
+                "labels_sha256": labels_sha256(dataset),
             },
             "summary": self.summary(),
             "images": self.detail,
@@ -134,27 +134,23 @@ def make_synthetic_dataset(out: Path, gauges: int = 40, extinguishers: int = 30,
         value = round(rng.uniform(0.3, 9.7), 1)
         trouble = Trouble.random(rng, hard=i % 4 == 3)
         name = f"gauge_{i:03d}.jpg"
-        (out / name).write_bytes(gauge_photo(value, trouble=trouble, seed=seed + i))
+        write_photo(out / name, gauge_photo(value, trouble=trouble, seed=seed + i))
         rows.append((name, "PI-104", f"{value:g}"))
     for i in range(extinguishers):
         state = EXTINGUISHER_STATES[i % len(EXTINGUISHER_STATES)]
         trouble = Trouble.random(rng, hard=i % 5 == 4)
         name = f"extinguisher_{i:03d}.jpg"
-        (out / name).write_bytes(extinguisher_photo(state, trouble=trouble, seed=seed + 100 + i))
+        write_photo(out / name, extinguisher_photo(state, trouble=trouble, seed=seed + 100 + i))
         rows.append((name, "EXT-12", "OK" if state == "ok" else f"NOK:{state}"))
-    with (out / "labels.csv").open("w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow(["file", "poi", "expected"])
-        writer.writerows(rows)
+    write_labels(out, rows)
     return len(rows)
 
 
 def evaluate(inspector: Inspector, dataset: Path, results_csv: Path | None = None) -> Report:
     report = Report(started_at=_now())
-    with (dataset / "labels.csv").open(encoding="utf-8") as f:
-        labels = list(csv.DictReader(f))
+    labels = read_labels(dataset)
     for row in labels:
-        image = (dataset / row["file"]).read_bytes()
+        image = read_photo(dataset / row["file"])
         image_sha256 = hashlib.sha256(image).hexdigest()
         inspector.forget()  # independent photos: no "jump since last reading" check
         try:
@@ -199,8 +195,5 @@ def evaluate(inspector: Inspector, dataset: Path, results_csv: Path | None = Non
         )
     report.finished_at = _now()
     if results_csv:
-        with results_csv.open("w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=["file", "poi", "expected", "got", "quality", "checks"])
-            writer.writeheader()
-            writer.writerows({k: r.get(k, "") for k in writer.fieldnames} for r in report.detail)
+        write_results(results_csv, report.detail)
     return report

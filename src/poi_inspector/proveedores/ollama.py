@@ -12,7 +12,7 @@ from typing import Any
 
 import httpx
 
-from ..config import ProviderConfig
+from ..configuracion import ProviderConfig
 from .base import RETRYABLE_STATUS, Answer, ProviderError
 
 

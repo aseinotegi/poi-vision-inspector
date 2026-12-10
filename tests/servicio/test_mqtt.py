@@ -4,9 +4,9 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 
-from poi_inspector.inspector import Inspector
-from poi_inspector.providers import ProviderError
-from poi_inspector.service import InspectionService, describe
+from poi_inspector.inspeccion import Inspector
+from poi_inspector.proveedores import ProviderError
+from poi_inspector.servicio import InspectionService, describe
 
 IMG = b"\xff\xd8 photo"
 NOW = datetime(2026, 1, 2, 12, tzinfo=timezone.utc)
@@ -181,7 +181,7 @@ def test_photos_of_other_points_are_ignored(config, scripted):
 def test_demo_robot_alternates_both_pois_with_inline_photos():
     import random
 
-    from poi_inspector.demo_robot import next_photo
+    from poi_inspector.simulacion.mqtt import next_photo
 
     rng = random.Random(1)
     first, truth = next_photo(rng, 0)
@@ -211,3 +211,10 @@ def test_trials_can_be_answered_by_another_model(config, scripted):
     service.on_trial(trial_photo())
     drain(service)
     assert sent[-1][1]["state"] == "completada" and sent[-1][1]["value"] == 7.1
+
+
+def test_the_published_prompt_carries_the_configured_language(config, scripted):
+    english = config.model_copy(update={"language": "en"})
+    for cfg, expected in ((config, "Spanish (castellano)"), (english, "in English.")):
+        body = describe(cfg, Inspector(cfg, scripted))
+        assert all(expected in p["prompt"] for p in body["pois"].values())

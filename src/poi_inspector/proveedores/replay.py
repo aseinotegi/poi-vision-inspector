@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import hashlib
 import json
-from pathlib import Path
 from typing import Any
 
-from ..config import ProviderConfig
+from ..configuracion import ProviderConfig
 from .base import Answer, ProviderError
+from .fichero_respuestas import read_answers
 
 
 class ReplayProvider:
@@ -20,7 +20,7 @@ class ReplayProvider:
 
     def __init__(self, config: ProviderConfig, answers: dict[str, Any] | None = None) -> None:
         if answers is None:
-            answers = json.loads(Path(config.answers or "").read_text(encoding="utf-8"))
+            answers = read_answers(config.answers or "")
         self._answers = answers
 
     def ask(self, image: bytes, mime: str, instruction: str, schema: dict[str, Any]) -> Answer:
