@@ -4,7 +4,7 @@ poi-inspect check  --config config/inspector.yaml          validate the configur
 poi-inspect read   photo.jpg --poi PI-104                   inspect one photo, print JSON
 poi-inspect synth  data/synthetic                           write a labelled synthetic set
 poi-inspect evaluate data/synthetic                         metrics for the configured provider
-poi-inspect serve                                           MQTT service (see service.py)
+poi-inspect serve                                           MQTT service (see servicio/mqtt.py)
 """
 
 from __future__ import annotations
