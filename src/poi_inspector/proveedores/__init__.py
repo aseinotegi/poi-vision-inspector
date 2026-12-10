@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ..config import ProviderConfig
+from ..configuracion import ProviderConfig
 from .base import Answer, Provider, ProviderError
 
 
@@ -12,7 +12,7 @@ def make_provider(config: ProviderConfig) -> Provider:
 
         return OllamaProvider(config)
     if config.kind == "openai":
-        from .openai_compat import OpenAICompatibleProvider
+        from .openai import OpenAICompatibleProvider
 
         return OpenAICompatibleProvider(config)
     if config.kind == "gemini":

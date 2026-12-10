@@ -167,14 +167,13 @@ Las fotos sintéticas son una referencia reproducible, no sustituyen a las reale
 
 ```text
 src/poi_inspector/
-  config.py       proveedor, perfiles y POIs, validados (pydantic)
-  prompt.py       POI + perfil → instrucción y esquema JSON; huella de prompts
-  inspector.py    preguntar, reintentar y juzgar: calidad y sus motivos
-  providers/      ollama · compatible con OpenAI · gemini · replay
-  service.py      MQTT: entra la foto, salen el valor y el detalle de la inspección
-  evaluate.py     métricas sobre un conjunto etiquetado
-  synth.py        manómetros y extintores sintéticos con la respuesta conocida
-  demo_robot.py   publica fotos sintéticas para la demo de compose
+  configuracion/  proveedor, perfiles y POI, validados (pydantic); lector de YAML
+  pregunta/       POI + perfil → instrucción y esquema JSON; huella del prompt
+  inspeccion/     preguntar, reintentar, juzgar: calidad y sus motivos
+  proveedores/    ollama · openai · gemini · replay (un adaptador por fichero)
+  servicio/       mqtt.py: entra la foto, sale el valor y el detalle
+  evaluacion/     métricas sobre un conjunto etiquetado
+  simulacion/     pillow.py: manómetros y extintores sintéticos · mqtt.py: robot de la demo
   cli.py          check · read · synth · evaluate · serve · demo-robot
 ```
 

@@ -16,8 +16,6 @@ and a queue keeps the latency predictable instead of piling up requests.
 
 from __future__ import annotations
 
-import base64
-import hashlib
 import json
 import logging
 import os
@@ -27,82 +25,13 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import Any
 
-import httpx
-
-from .config import Poi, load_config
-from .inspector import REJECTED, Inspection, InspectionFailed, Inspector
-from .prompt import build_question
-from .providers import make_provider
+from ..configuracion import Poi, load_config
+from ..inspeccion import InspectionFailed, Inspector
+from ..proveedores import make_provider
+from .http import HTTP_ERRORS, load_image, new_client
+from .mensajes import _execution_id, _iso, describe, inspection_message, parse_time, value_message
 
 log = logging.getLogger("inspector")
-
-
-def _iso(value: datetime) -> str:
-    return value.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
-
-
-def now_iso() -> str:
-    return _iso(datetime.now(timezone.utc))
-
-
-def parse_time(raw: Any) -> datetime:
-    if not isinstance(raw, str):
-        raise ValueError("capture timestamp must be an ISO-8601 string")
-    try:
-        value = datetime.fromisoformat(raw.replace("Z", "+00:00"))
-    except ValueError:
-        raise ValueError(f"invalid capture timestamp '{raw}'") from None
-    if value.tzinfo is None:
-        value = value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc)
-
-
-def _execution_id(poi_id: str, image_id: str, captured_at: str, received_at: str) -> str:
-    identity = "\0".join((poi_id, image_id, captured_at, received_at))
-    return hashlib.sha256(identity.encode()).hexdigest()[:24]
-
-
-def value_message(result: Inspection, timing: dict[str, Any]) -> dict[str, Any] | None:
-    """The UNS message for the POI's value, or None if nothing should be published."""
-    if result.value is None or result.quality == REJECTED:
-        return None
-    message = {
-        "value": result.value,
-        "ts": timing["captured_at"],
-        "source": "inspector",
-        "quality": result.quality,
-        "status_reason": result.status_reason,
-        "confidence": result.confidence,
-        "model": result.trace.get("model"),
-        **timing,
-    }
-    if result.unit:
-        message["unit"] = result.unit
-    return message
-
-
-def inspection_message(result: Inspection, image_id: str, timing: dict[str, Any]) -> dict[str, Any]:
-    body = result.to_dict()
-    body.update(
-        {
-            "value": result.value,
-            "ts": timing["processed_at"],
-            "source": "inspector",
-            "image": image_id,
-            **timing,
-        }
-    )
-    return body
-
-
-def load_image(photo: dict[str, Any], client: httpx.Client) -> tuple[bytes, str]:
-    if "image_b64" in photo:
-        return base64.b64decode(photo["image_b64"]), photo.get("mime", "image/jpeg")
-    if "image_url" in photo:
-        response = client.get(photo["image_url"])
-        response.raise_for_status()
-        return response.content, response.headers.get("content-type", "image/jpeg").split(";")[0]
-    raise ValueError("photo message without 'image_url' or 'image_b64'")
 
 
 class InspectionService:
@@ -110,7 +39,7 @@ class InspectionService:
         self,
         inspector: Inspector,
         publish,
-        client: httpx.Client | None = None,
+        client: Any | None = None,
         max_photo_age_s: float = 45.0,
         clock: Callable[[], datetime] | None = None,
         trial_prefix: str = "planta1/ensayos/vision",
@@ -119,7 +48,7 @@ class InspectionService:
         self._inspector = inspector
         self._trial_inspector = trial_inspector or inspector
         self._publish = publish  # (topic, payload dict, retain) -> None
-        self._client = client or httpx.Client(timeout=15)
+        self._client = client or new_client()
         self._queue: queue.Queue[dict[str, Any]] = queue.Queue(maxsize=100)
         self._max_photo_age_s = max_photo_age_s
         self._clock = clock or (lambda: datetime.now(timezone.utc))
@@ -269,7 +198,7 @@ class InspectionService:
             image, mime = load_image(photo, self._client)
             inspector = self._trial_inspector if trial else self._inspector
             result = inspector.inspect(poi_id, image, mime)
-        except (InspectionFailed, httpx.HTTPError, ValueError) as exc:
+        except (InspectionFailed, HTTP_ERRORS, ValueError) as exc:
             log.error("%s %s: no inspection (%s)", poi_id, image_id, exc)
             self._failure(poi_id, poi, context, str(exc))
             return
@@ -301,40 +230,6 @@ class InspectionService:
             except queue.Empty:
                 continue
             self.handle(photo)
-
-
-def describe(config, inspector: Inspector) -> dict[str, Any]:
-    """The inspector's configuration as a UNS message: model, and for every point of
-    interest the exact prompt and JSON schema the model gets. No secrets: no keys, no URLs."""
-    pois = {}
-    for poi_id, poi in sorted(config.pois.items()):
-        profile = config.profiles[poi.profile]
-        question = build_question(poi, profile)
-        pois[poi_id] = {
-            "profile": poi.profile,
-            "kind": profile.kind,
-            "tag": poi.tag,
-            "uns_topic": poi.uns_topic,
-            "expect": poi.expect.model_dump() if poi.expect else None,
-            "min_confidence": profile.min_confidence,
-            "prompt": question.instruction,
-            "schema": question.schema,
-        }
-    return {
-        "value": inspector.prompt_fingerprint,
-        "source": "inspector",
-        "provider": config.provider.kind,
-        "model": config.provider.model or config.provider.kind,
-        "temperature": config.provider.temperature,
-        "retries": config.provider.retries,
-        "timeout_s": config.provider.timeout_s,
-        "think": config.provider.think,
-        "trial_provider": config.trial_provider.kind if config.trial_provider else config.provider.kind,
-        "trial_model": (config.trial_provider or config.provider).model
-        or (config.trial_provider or config.provider).kind,
-        "profiles": {k: {"kind": v.kind, "description": v.description} for k, v in sorted(config.profiles.items())},
-        "pois": pois,
-    }
 
 
 def main(config_path: str) -> int:

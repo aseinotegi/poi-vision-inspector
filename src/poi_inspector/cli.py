@@ -4,7 +4,7 @@ poi-inspect check  --config config/inspector.yaml          validate the configur
 poi-inspect read   photo.jpg --poi PI-104                   inspect one photo, print JSON
 poi-inspect synth  data/synthetic                           write a labelled synthetic set
 poi-inspect evaluate data/synthetic                         metrics for the configured provider
-poi-inspect serve                                           MQTT service (see service.py)
+poi-inspect serve                                           MQTT service (see servicio/mqtt.py)
 """
 
 from __future__ import annotations
@@ -15,13 +15,13 @@ import logging
 import sys
 from pathlib import Path
 
-from .config import ConfigError, load_config
-from .prompt import fingerprint
+from .configuracion import ConfigError, load_config
+from .pregunta import fingerprint
 
 
 def _inspector(config_path: str):
-    from .inspector import Inspector
-    from .providers import make_provider
+    from .inspeccion import Inspector
+    from .proveedores import make_provider
 
     config = load_config(config_path)
     return Inspector(config, make_provider(config.provider))
@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"provider {config.provider.kind}/{config.provider.model or '-'}, prompt {fingerprint(config)}"
             )
         elif args.command == "read":
-            from .inspector import InspectionFailed
+            from .inspeccion import InspectionFailed
 
             mime = "image/png" if args.image.suffix.lower() == ".png" else "image/jpeg"
             try:
@@ -66,12 +66,12 @@ def main(argv: list[str] | None = None) -> int:
                 return 2
             print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
         elif args.command == "synth":
-            from .evaluate import make_synthetic_dataset
+            from .evaluacion import make_synthetic_dataset
 
             count = make_synthetic_dataset(args.out, args.gauges, args.extinguishers)
             print(f"{count} photos and labels.csv written to {args.out}")
         elif args.command == "evaluate":
-            from .evaluate import evaluate
+            from .evaluacion import evaluate
 
             inspector = _inspector(args.config)
             report = evaluate(inspector, args.dataset, args.results)
@@ -84,11 +84,11 @@ def main(argv: list[str] | None = None) -> int:
                 args.report.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
                 print(f"\nEvaluation evidence saved to {args.report}")
         elif args.command == "demo-robot":
-            from .demo_robot import main as demo_robot
+            from .simulacion.mqtt import main as demo_robot
 
             return demo_robot()
         else:
-            from .service import main as serve
+            from .servicio import main as serve
 
             return serve(args.config)
     except ConfigError as exc:

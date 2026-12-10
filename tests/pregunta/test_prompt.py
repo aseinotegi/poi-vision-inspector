@@ -1,6 +1,6 @@
 import copy
 
-from poi_inspector.prompt import build_question, fingerprint
+from poi_inspector.pregunta import build_question, fingerprint
 
 
 def test_numeric_question_carries_the_poi_context(config):

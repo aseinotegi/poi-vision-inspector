@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from poi_inspector.config import load_config
+from poi_inspector.configuracion import load_config
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "inspector.yaml"
 
@@ -22,7 +22,7 @@ class ScriptedProvider:
         self.calls = []
 
     def ask(self, image, mime, instruction, schema):
-        from poi_inspector.providers import Answer, ProviderError
+        from poi_inspector.proveedores import Answer, ProviderError
 
         self.calls.append({"image": image, "instruction": instruction, "schema": schema})
         answer = self.answers.pop(0)
