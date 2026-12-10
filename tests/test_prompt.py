@@ -67,3 +67,9 @@ def test_the_language_is_configurable_and_does_not_touch_the_contract(config):
 
 def test_the_language_changes_the_prompt_fingerprint(config):
     assert fingerprint(config.model_copy(update={"language": "en"})) != fingerprint(config)
+
+
+def test_changing_the_language_sentence_changes_the_fingerprint(config, monkeypatch):
+    before = fingerprint(config)
+    monkeypatch.setattr("poi_inspector.prompt.language_rule", lambda language: "\nAnswer in " + language)
+    assert fingerprint(config) != before

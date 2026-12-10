@@ -168,7 +168,7 @@ def fingerprint(config: Config) -> str:
         {
             "profiles": {k: v.model_dump() for k, v in sorted(config.profiles.items())},
             "pois": {k: v.model_dump() for k, v in sorted(config.pois.items())},
-            "language": config.language,
+            "language_rule": language_rule(config.language),
             "templates": [NUMERIC_TEMPLATE, STATE_TEMPLATE, GROUNDING],
         },
         sort_keys=True,

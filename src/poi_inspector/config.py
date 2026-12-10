@@ -120,7 +120,7 @@ class Config(Strict):
     trial_provider: ProviderConfig | None = None
     # Language of the free-text explanation (``evidence``): a code (es, en, eu, ca, gl, fr, de, it, pt)
     # or the language's name. Keys, units and enums stay as the schema says.
-    language: str = Field("es", min_length=2, max_length=40)
+    language: str = Field("es", min_length=2, max_length=30, pattern=r"^[^\W\d_]+(?:[ \-][^\W\d_]+)*$")
     profiles: dict[str, Profile]
     pois: dict[str, Poi]
 
