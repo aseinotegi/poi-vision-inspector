@@ -80,6 +80,8 @@ provider:
   model: qwen3-vl
   url: http://localhost:11434
 
+language: es            # idioma de la frase `evidence` (es, en, eu, ca, gl, fr, de, it, pt o un nombre)
+
 profiles:
   manometro:
     kind: numeric

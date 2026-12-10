@@ -40,6 +40,30 @@ If the object is not there, that is a finding: answer with the matching reason.
 If you cannot assess the state, return value null and status_reason no_legible.
 OK must mean correcto; an adverse finding must be NOK."""
 
+LANGUAGES = {
+    "es": "Spanish (castellano)",
+    "en": "English",
+    "eu": "Basque (euskara)",
+    "ca": "Catalan",
+    "gl": "Galician",
+    "fr": "French",
+    "de": "German",
+    "it": "Italian",
+    "pt": "Portuguese",
+}
+
+
+def language_name(language: str) -> str:
+    return LANGUAGES.get(language.strip().lower(), language.strip())
+
+
+def language_rule(language: str) -> str:
+    return (
+        f"\nWrite the evidence sentence in {language_name(language)}. "
+        "JSON keys, units and the listed values and reasons stay exactly as given."
+    )
+
+
 # The box as every result carries it. A provider whose model was trained on another
 # order (Gemini: box_2d, y first) asks in that order and converts the answer back.
 BOX_ORDER = """Return bbox_2d as [left, top, right, bottom],
@@ -109,7 +133,7 @@ def _where(poi: Poi) -> str:
     return f"\nWhere to look: {poi.hint}" if poi.hint else ""
 
 
-def build_question(poi: Poi, profile: Profile) -> Question:
+def build_question(poi: Poi, profile: Profile, language: str = "es") -> Question:
     reasons = ", ".join(profile.reasons)
     if profile.kind == "numeric":
         assert poi.expect is not None  # guaranteed by config validation
@@ -123,7 +147,7 @@ def build_question(poi: Poi, profile: Profile) -> Question:
             reasons=reasons,
             where=_where(poi),
         )
-        return Question(text + GROUNDING, numeric_schema(profile))
+        return Question(text + language_rule(language) + GROUNDING, numeric_schema(profile))
     text = STATE_TEMPLATE.format(
         instruction=profile.instruction.strip(),
         tag=poi.tag,
@@ -132,7 +156,7 @@ def build_question(poi: Poi, profile: Profile) -> Question:
         reasons=reasons,
         where=_where(poi),
     )
-    return Question(text + GROUNDING, state_schema(profile))
+    return Question(text + language_rule(language) + GROUNDING, state_schema(profile))
 
 
 def fingerprint(config: Config) -> str:
@@ -144,6 +168,7 @@ def fingerprint(config: Config) -> str:
         {
             "profiles": {k: v.model_dump() for k, v in sorted(config.profiles.items())},
             "pois": {k: v.model_dump() for k, v in sorted(config.pois.items())},
+            "language_rule": language_rule(config.language),
             "templates": [NUMERIC_TEMPLATE, STATE_TEMPLATE, GROUNDING],
         },
         sort_keys=True,

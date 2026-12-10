@@ -74,7 +74,7 @@ def describe(config, inspector: Inspector) -> dict[str, Any]:
     pois = {}
     for poi_id, poi in sorted(config.pois.items()):
         profile = config.profiles[poi.profile]
-        question = build_question(poi, profile)
+        question = build_question(poi, profile, config.language)
         pois[poi_id] = {
             "profile": poi.profile,
             "kind": profile.kind,

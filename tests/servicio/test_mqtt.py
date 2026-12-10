@@ -211,3 +211,10 @@ def test_trials_can_be_answered_by_another_model(config, scripted):
     service.on_trial(trial_photo())
     drain(service)
     assert sent[-1][1]["state"] == "completada" and sent[-1][1]["value"] == 7.1
+
+
+def test_the_published_prompt_carries_the_configured_language(config, scripted):
+    english = config.model_copy(update={"language": "en"})
+    for cfg, expected in ((config, "Spanish (castellano)"), (english, "in English.")):
+        body = describe(cfg, Inspector(cfg, scripted))
+        assert all(expected in p["prompt"] for p in body["pois"].values())

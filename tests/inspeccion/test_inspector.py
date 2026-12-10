@@ -178,3 +178,14 @@ def test_old_answers_without_other_boxes_still_count(config, scripted):
     inspector, _ = make(config, scripted, reading(6.8))
     result = inspector.inspect("PI-104", IMG)
     assert result.other_boxes == [] and result.quality == GOOD
+
+
+def test_the_instruction_sent_to_the_model_carries_the_configured_language(config, scripted):
+    english = config.model_copy(update={"language": "en"})
+    inspector, provider = make(english, scripted, reading(6.8))
+    inspector.inspect("PI-104", IMG)
+    sent = provider.calls[0]["instruction"]
+    assert "in English." in sent and "Spanish" not in sent
+    inspector, provider = make(config, scripted, reading(6.8))
+    inspector.inspect("PI-104", IMG)
+    assert "Spanish (castellano)" in provider.calls[0]["instruction"]
