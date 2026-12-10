@@ -181,7 +181,7 @@ def test_photos_of_other_points_are_ignored(config, scripted):
 def test_demo_robot_alternates_both_pois_with_inline_photos():
     import random
 
-    from poi_inspector.simulacion.robot_demo import next_photo
+    from poi_inspector.simulacion.mqtt import next_photo
 
     rng = random.Random(1)
     first, truth = next_photo(rng, 0)

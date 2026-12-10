@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.report.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
                 print(f"\nEvaluation evidence saved to {args.report}")
         elif args.command == "demo-robot":
-            from .simulacion.robot_demo import main as demo_robot
+            from .simulacion.mqtt import main as demo_robot
 
             return demo_robot()
         else:
