@@ -46,3 +46,24 @@ def test_fingerprint_is_stable_and_changes_with_any_prompt_input(config):
         }
     )
     assert fingerprint(changed) != fingerprint(config)
+
+
+def test_the_prompt_asks_for_the_explanation_in_spanish_by_default(config):
+    q = build_question(config.pois["PI-104"], config.profiles["manometro"])
+    assert "Write the evidence sentence in Spanish (castellano)" in q.instruction
+    s = build_question(config.pois["EXT-12"], config.profiles["extintor"])
+    assert "Write the evidence sentence in Spanish (castellano)" in s.instruction
+
+
+def test_the_language_is_configurable_and_does_not_touch_the_contract(config):
+    english = build_question(config.pois["PI-104"], config.profiles["manometro"], "en")
+    basque = build_question(config.pois["PI-104"], config.profiles["manometro"], "eu")
+    other = build_question(config.pois["PI-104"], config.profiles["manometro"], "Portugues")
+    assert "in English." in english.instruction
+    assert "Basque (euskara)" in basque.instruction
+    assert "in Portugues." in other.instruction
+    assert english.schema == basque.schema == other.schema
+
+
+def test_the_language_changes_the_prompt_fingerprint(config):
+    assert fingerprint(config.model_copy(update={"language": "en"})) != fingerprint(config)

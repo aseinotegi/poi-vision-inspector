@@ -82,7 +82,7 @@ class Inspector:
         if poi is None:
             raise KeyError(f"unknown POI '{poi_id}'")
         profile = self.config.profiles[poi.profile]
-        question = build_question(poi, profile)
+        question = build_question(poi, profile, self.config.language)
         answer = self._ask_with_retry(image, mime, question.instruction, question.schema)
 
         trace = {
@@ -131,7 +131,8 @@ class Inspector:
             # Old recorded answers have no localization. Null never implies a predicted box.
             data.setdefault("bbox_2d", None)
             data.setdefault("other_boxes", [])
-            errors = list(Draft202012Validator(build_question(poi, profile).schema).iter_errors(data))
+            schema = build_question(poi, profile, self.config.language).schema
+            errors = list(Draft202012Validator(schema).iter_errors(data))
             if errors:
                 return Inspection(
                     **base,
