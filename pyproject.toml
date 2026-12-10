@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "poi-vision-inspector"
-version = "1.0.0"
+version = "1.1.0"
 description = "Visual inspection by point of interest with multimodal models, local (Ollama) or cloud, configured in YAML"
 readme = "README.md"
 license = { text = "MIT" }
